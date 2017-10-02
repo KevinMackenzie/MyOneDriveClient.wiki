@@ -1,0 +1,34 @@
+# Abstractions
+These are the interfaces that we interact with that we have no control over
+## Cloud Storage Provider
+These include the service that actually stores the data in the cloud, such as OneDrive, Google Drive, Drop Box, et. al.  These services are not required to provide any kind of format, but the implementers of `IConnection` for each service must provide a given set of functions.
+## Local File System
+This is abstracted through the .NET core for uniform access to the local file system of the client system.  The application must have write access to each folder configured for syncing.  The file system must also support events for when items change in the file system.
+
+# Interfaces
+These are independent components that can theoretically be swapped out with other implementations if desired.
+## IConnectionFactory
+Each Cloud Storage Provider will have a plugin that has a class that will create a new instance of the `IConnection` for that particular provider.  This factory will contain additional information, such as token caches, necessary for using the service as a whole on the client application.
+## IConnection
+Each Cloud Storage Provider must have a class that can interact with it.  This class must implement the `IConnection` interface, which requires the following features:
+### Silent authentication
+When the application starts and the token has not expired for the service, the connection will authenticate without prompting the user
+### Upload/Download/Rename/Copy/Move/Update
+Modifying the file structure and file contents are obviously necessary for having local changes sync to the remote, and remote files must have a method of downloading them.
+### Item Deltas
+When files change in the remote, there must be some way to communicate that back to the application, be this WebHooks or just a request that must be made periodically to the `IConnection`.
+## ConnectionEncryptor
+This class will appear just like a regular `IConnection` to the user, but it will apply some sort of encryption to the data and potentially the names of the files.  The application must be completely unaware this is happening.
+## RemoteReboundFilter (WIP)
+When making requests to the remote, this class keeps track of successful requests and makes sure that when the corresponding ItemDelta comes back, it gets filtered out so, for instance, an uploaded file doesn't rebound and download the file again, causing a file upload, and so on.
+## Remote Delta Converter
+TODO:
+## Item Delta Filters
+A container of filters that will either let a delta through to its destination or not.  Any number of filters can be added to either the local set of filters or the remote set of filters.
+## Local Rebound Filter (WIP)
+This specialized filter acts between the `LocalRequestDispatcher` and the `RequestSwitch`/`EventConverter` to ensure that file system events caused by our commands do not get pushed to the remote
+# Item Metadata (WIP)
+This database will store data for each item in the store.  The data stored for each item is extendable, so the basic features of the ItemMetadata will not be compromised by adding more data to it in the future.  Each item will contain basic information, including a unique identifier, current local path, last known remote path, an identifier for the `CloudStorageProvider`, last modified date/time, whether it is a file or a folder, its parent's id, among other things.  Files will have an SHA1 checksum. Lookup to this database will be via strings to emphasize extendibility, but it is encouraged to have global constants with these string values.  Access to this metadata will use cooperative-blocking for maximum performance and safety.  Changes to the metadata will trigger events, which is what will cause a local change to push to the remote.  **How will file handles be created?** **If changes to the ItemMetadata are what causes local files to be uploaded, how will local metadata changes caused by remote deltas be filtered out?** _Maybe rebound filters will be between the `ItemMetadata` database and the event listeners?_
+## Data
+The data stored in the database TODO:
+
