@@ -19,14 +19,10 @@ Modifying the file structure and file contents are obviously necessary for havin
 When files change in the remote, there must be some way to communicate that back to the application, be this WebHooks or just a request that must be made periodically to the `IConnection`.
 ## ConnectionEncryptor
 This class will appear just like a regular `IConnection` to the user, but it will apply some sort of encryption to the data and potentially the names of the files.  The application must be completely unaware this is happening.
-## RemoteReboundFilter (WIP)
-When making requests to the remote, this class keeps track of successful requests and makes sure that when the corresponding ItemDelta comes back, it gets filtered out so, for instance, an uploaded file doesn't rebound and download the file again, causing a file upload, and so on.
 ## Remote Delta Converter
 TODO:
 ## Item Delta Filters
 A container of filters that will either let a delta through to its destination or not.  Any number of filters can be added to either the local set of filters or the remote set of filters.
-## Local Rebound Filter (WIP)
-This specialized filter acts between the `LocalRequestDispatcher` and the `RequestSwitch`/`EventConverter` to ensure that file system events caused by our commands do not get pushed to the remote
 # Item Metadata (WIP)
 This database will store data for each item in the store.  The data stored for each item is extendable, so the basic features of the ItemMetadata will not be compromised by adding more data to it in the future.  Each item will contain basic information, including a unique identifier, current local path, last known remote path, an identifier for the `CloudStorageProvider`, last modified date/time, whether it is a file or a folder, its parent's id, among other things.  Files will have an SHA1 checksum. Lookup to this database will be via strings to emphasize extendibility, but it is encouraged to have global constants with these string values.  Access to this metadata will use cooperative-blocking for maximum performance and safety.  Changes to the metadata will trigger events, which is what will cause a local change to push to the remote.  **How will file handles be created?** Rebound events will be filtered out by the nature of the structure.  If there is no change to the data, as is the nature of a rebounded delta, then no event will be sent.  Modifications to the metadata will have a flag which tells the listeners whether the event initiaited locally or remotely
 ## Data
