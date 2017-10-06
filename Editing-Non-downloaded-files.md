@@ -1,0 +1,3 @@
+This is a description of how editing non-downloaded files should happen. In order to properly model, we must first determine how the operation should work on a broad level.  
+
+First, a consumer must signal to the back-end that the file should be downloaded.  The back-end then downloads the file into a separate location and returns the location of where the file _will be_ once the file is done downloading.  The progress of this download can be seen like any other request.  Once the cached file location recognizes that the file hasn't been accessed in a while, it will be deleted from the cache. Or, maybe the cache is a fixed size and it will only delete elements when the cache gets too big.
