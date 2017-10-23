@@ -21,6 +21,8 @@ Modifying the file structure and file contents are obviously necessary for havin
 When files change in the remote, there must be some way to communicate that back to the application, be this WebHooks or just a request that must be made periodically to the `IConnection`.
 ## IConnectionEncryptor
 This class will appear just like a regular `IConnection` to the user, but it will apply some sort of encryption to the data and potentially the names of the files.  The application must be completely unaware this is happening.
+## IItemHandle
+This very important interface provides the owner read access to a resource (local or remote), but it is a non-static resource.  This means that there may be changes in either the local or remote state that invalidate the handle or change its properties in some way.  For example, if a file got deleted or renamed, the handle would be pointing to a file that no longer exists.  If the content changed, however, the handle will _not_ be invalid.  There may or may not be a validate method for the handle, but the preferred solution is to try to access the resource and catch any exceptions that may be caused by it being invalid.
 # RemoteDeltaConverter
 This component will take `ItemDeta`s dispatched by the `RequestDispatcher`and convert them into a format that fits the `IConnection` interface.  Since it interacts with the `IConnection` interface, it must handle any error cases and report them back to the `RequestDispatcher` in an easily displayable way.  This information will be reported to the user along with any necessary prompt
 # RemoteManagement
