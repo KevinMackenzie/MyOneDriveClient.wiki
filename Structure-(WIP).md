@@ -1,3 +1,7 @@
+# See Google Doc for New WIP Structure
+https://docs.google.com/document/d/12du6jhgV2ifR7IV8nfTaC20sdfsx8A39oGmF1N-Diu0/edit?usp=sharing
+The below text is mostly all outdated, but I'm keeping it here because there is some info that I want to keep that isn't in the above link yet.
+
 # Abstractions
 These are the interfaces that we interact with that we have no control over
 ## Cloud Storage Provider
